@@ -1,3 +1,4 @@
+
 from flask import Flask, render_template, request, jsonify
 import pandas as pd
 import joblib
@@ -9,34 +10,31 @@ app = Flask(__name__)
 
 
 # ============================================================
-# FILES
+# FILE PATHS
 # ============================================================
 
-DATASET_PATH = "StudentPerformanceFactors.csv"
-MODEL_PATH = "model.pkl"
-METRICS_PATH = "model_metrics.json"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+DATASET_PATH = os.path.join(BASE_DIR, "StudentPerformanceFactors.csv")
+MODEL_PATH = os.path.join(BASE_DIR, "model.pkl")
+METRICS_PATH = os.path.join(BASE_DIR, "model_metrics.json")
 
 
 # ============================================================
-# CHECK FILES
+# CHECK REQUIRED FILES
 # ============================================================
 
-for file_path in [
-    DATASET_PATH,
-    MODEL_PATH,
-    METRICS_PATH
-]:
+for file_path in [DATASET_PATH, MODEL_PATH, METRICS_PATH]:
 
     if not os.path.exists(file_path):
-
         raise FileNotFoundError(
             f"{file_path} not found. "
-            f"Make sure the file exists in the project folder."
+            f"Make sure the required file exists."
         )
 
 
 # ============================================================
-# LOAD DATA
+# LOAD DATASET
 # ============================================================
 
 df = pd.read_csv(DATASET_PATH)
@@ -50,23 +48,22 @@ model = joblib.load(MODEL_PATH)
 
 
 # ============================================================
-# LOAD METRICS
+# LOAD MODEL METRICS
 # ============================================================
 
 with open(METRICS_PATH, "r") as file:
-
     metrics = json.load(file)
 
 
 # ============================================================
-# TARGET
+# TARGET COLUMN
 # ============================================================
 
 TARGET_COLUMN = "Exam_Score"
 
 
 # ============================================================
-# FEATURES
+# FEATURE COLUMNS
 # ============================================================
 
 FEATURE_COLUMNS = [
@@ -82,31 +79,17 @@ FEATURE_COLUMNS = [
 
 feature_info = []
 
-
 for column in FEATURE_COLUMNS:
 
     if pd.api.types.is_numeric_dtype(df[column]):
 
         feature_info.append({
-
             "name": column,
-
-            "label": column.replace(
-                "_", " "
-            ).title(),
-
+            "label": column.replace("_", " ").title(),
             "type": "number",
-
-            "min": float(
-                df[column].min()
-            ),
-
-            "max": float(
-                df[column].max()
-            ),
-
+            "min": float(df[column].min()),
+            "max": float(df[column].max()),
             "step": 1
-
         })
 
     else:
@@ -120,17 +103,10 @@ for column in FEATURE_COLUMNS:
         )
 
         feature_info.append({
-
             "name": column,
-
-            "label": column.replace(
-                "_", " "
-            ).title(),
-
+            "label": column.replace("_", " ").title(),
             "type": "select",
-
             "options": options
-
         })
 
 
@@ -173,22 +149,22 @@ analytics = {
 
         "60_69": int(
             (
-                (df[TARGET_COLUMN] >= 60) &
-                (df[TARGET_COLUMN] < 70)
+                (df[TARGET_COLUMN] >= 60)
+                & (df[TARGET_COLUMN] < 70)
             ).sum()
         ),
 
         "70_79": int(
             (
-                (df[TARGET_COLUMN] >= 70) &
-                (df[TARGET_COLUMN] < 80)
+                (df[TARGET_COLUMN] >= 70)
+                & (df[TARGET_COLUMN] < 80)
             ).sum()
         ),
 
         "80_89": int(
             (
-                (df[TARGET_COLUMN] >= 80) &
-                (df[TARGET_COLUMN] < 90)
+                (df[TARGET_COLUMN] >= 80)
+                & (df[TARGET_COLUMN] < 90)
             ).sum()
         ),
 
@@ -226,37 +202,27 @@ analytics = {
 
 
 # ============================================================
-# HOME
+# HOME PAGE
 # ============================================================
 
 @app.route("/")
 def home():
 
     return render_template(
-
         "index.html",
-
         features=feature_info,
-
         metrics=metrics,
-
         dataset_rows=len(df),
-
         target=TARGET_COLUMN,
-
         analytics=analytics
-
     )
 
 
 # ============================================================
-# PREDICTION
+# PREDICTION API
 # ============================================================
 
-@app.route(
-    "/predict",
-    methods=["POST"]
-)
+@app.route("/predict", methods=["POST"])
 def predict():
 
     try:
@@ -266,12 +232,8 @@ def predict():
         if not data:
 
             return jsonify({
-
                 "success": False,
-
-                "error":
-                    "No input data received."
-
+                "error": "No input data received."
             }), 400
 
 
@@ -287,12 +249,8 @@ def predict():
             if column not in data:
 
                 return jsonify({
-
                     "success": False,
-
-                    "error":
-                        f"Missing feature: {column}"
-
+                    "error": f"Missing feature: {column}"
                 }), 400
 
 
@@ -302,45 +260,32 @@ def predict():
             if value == "":
 
                 return jsonify({
-
                     "success": False,
-
-                    "error":
-                        f"Please provide {column}."
-
+                    "error": f"Please provide {column}."
                 }), 400
 
 
-            if pd.api.types.is_numeric_dtype(
-                df[column]
-            ):
+            if pd.api.types.is_numeric_dtype(df[column]):
 
-                input_data[column] = float(
-                    value
-                )
+                input_data[column] = float(value)
 
             else:
 
-                input_data[column] = str(
-                    value
-                )
+                input_data[column] = str(value)
 
 
         # ----------------------------------------------------
-        # DATAFRAME
+        # CREATE INPUT DATAFRAME
         # ----------------------------------------------------
 
         input_df = pd.DataFrame(
-
             [input_data],
-
             columns=FEATURE_COLUMNS
-
         )
 
 
         # ----------------------------------------------------
-        # PREDICT
+        # MODEL PREDICTION
         # ----------------------------------------------------
 
         predicted_score = model.predict(
@@ -361,7 +306,7 @@ def predict():
 
 
         # ----------------------------------------------------
-        # PERFORMANCE
+        # PERFORMANCE LEVEL
         # ----------------------------------------------------
 
         if predicted_score >= 90:
@@ -386,11 +331,8 @@ def predict():
 
 
         # ----------------------------------------------------
-        # RECOMMENDATIONS
+        # INPUT FACTORS
         # ----------------------------------------------------
-
-        recommendations = []
-
 
         hours = float(
             input_data["Hours_Studied"]
@@ -417,85 +359,101 @@ def predict():
         )
 
 
+        # ----------------------------------------------------
+        # RECOMMENDATIONS
+        # ----------------------------------------------------
+
+        recommendations = []
+
+
         if hours < 15:
 
             recommendations.append(
-                "Increase focused study time gradually. Aim for consistent daily study sessions."
+                "Increase focused study time gradually. "
+                "Aim for consistent daily study sessions."
             )
 
         elif hours < 25:
 
             recommendations.append(
-                "Your study time is moderate. Increasing focused study hours may improve performance."
+                "Your study time is moderate. "
+                "Increasing focused study hours may improve performance."
             )
 
         else:
 
             recommendations.append(
-                "Your study time is strong. Maintain consistency and avoid burnout."
+                "Your study time is strong. "
+                "Maintain consistency and avoid burnout."
             )
 
 
         if attendance < 75:
 
             recommendations.append(
-                "Attendance is low. Improving class attendance can provide better learning continuity."
+                "Attendance is low. Improving class attendance "
+                "can provide better learning continuity."
             )
 
         elif attendance < 90:
 
             recommendations.append(
-                "Try to maintain attendance above 90% for stronger academic consistency."
+                "Try to maintain attendance above 90% "
+                "for stronger academic consistency."
             )
 
         else:
 
             recommendations.append(
-                "Excellent attendance. Continue maintaining your regular attendance."
+                "Excellent attendance. Continue maintaining "
+                "your regular attendance."
             )
 
 
         if sleep < 6:
 
             recommendations.append(
-                "Increase sleep duration. Adequate sleep supports concentration and memory."
+                "Increase sleep duration. Adequate sleep "
+                "supports concentration and memory."
             )
 
         elif sleep >= 7:
 
             recommendations.append(
-                "Your sleep duration is healthy. Maintain a consistent sleep schedule."
+                "Your sleep duration is healthy. "
+                "Maintain a consistent sleep schedule."
             )
 
 
         if previous < 60:
 
             recommendations.append(
-                "Focus on strengthening foundational concepts from previous topics."
+                "Focus on strengthening foundational concepts "
+                "from previous topics."
             )
 
 
         if tutoring == 0:
 
             recommendations.append(
-                "Consider tutoring or peer learning when you need help with difficult topics."
+                "Consider tutoring or peer learning when "
+                "you need help with difficult topics."
             )
 
 
         if physical < 3:
 
             recommendations.append(
-                "Include regular physical activity to support overall wellbeing and concentration."
+                "Include regular physical activity to support "
+                "overall wellbeing and concentration."
             )
 
-
-        # Keep only 5
 
         recommendations = recommendations[:5]
 
 
         # ----------------------------------------------------
-        # FACTORS
+        # IMPORTANT FACTORS
         # ----------------------------------------------------
 
         factors = [
@@ -528,39 +486,34 @@ def predict():
         ]
 
 
+        # ----------------------------------------------------
+        # RESPONSE
+        # ----------------------------------------------------
+
         return jsonify({
 
             "success": True,
 
-            "prediction":
-                predicted_score,
+            "prediction": predicted_score,
 
-            "performance":
-                performance,
+            "performance": performance,
 
-            "recommendations":
-                recommendations,
+            "recommendations": recommendations,
 
-            "factors":
-                factors
+            "factors": factors
 
         })
 
 
     except Exception as error:
 
-        print(
-            "Prediction error:",
-            error
-        )
-
+        print("Prediction error:", error)
 
         return jsonify({
 
             "success": False,
 
-            "error":
-                str(error)
+            "error": str(error)
 
         }), 500
 
@@ -572,9 +525,7 @@ def predict():
 @app.route("/analytics")
 def analytics_api():
 
-    return jsonify(
-        analytics
-    )
+    return jsonify(analytics)
 
 
 # ============================================================
@@ -593,24 +544,31 @@ def health():
             "Unknown"
         ),
 
-        "dataset":
-            len(df)
+        "dataset": len(df)
 
     })
 
 
 # ============================================================
-# RUN
+# LOCAL DEVELOPMENT
 # ============================================================
 
 if __name__ == "__main__":
 
+    host = os.environ.get(
+        "HOST",
+        "127.0.0.1"
+    )
+
+    port = int(
+        os.environ.get(
+            "PORT",
+            8000
+        )
+    )
+
     app.run(
-
-        debug=True,
-
-        host="127.0.0.1",
-
-        port=5000
-
+        host=host,
+        port=port,
+        debug=False
     )
