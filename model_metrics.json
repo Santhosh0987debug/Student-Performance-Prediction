@@ -1,0 +1,67 @@
+{
+    "target": "Exam_Score",
+    "dataset_rows": 6607,
+    "dataset_columns": 20,
+    "best_model": "Linear Regression",
+    "features": [
+        "Hours_Studied",
+        "Attendance",
+        "Parental_Involvement",
+        "Access_to_Resources",
+        "Extracurricular_Activities",
+        "Sleep_Hours",
+        "Previous_Scores",
+        "Motivation_Level",
+        "Internet_Access",
+        "Tutoring_Sessions",
+        "Family_Income",
+        "Teacher_Quality",
+        "School_Type",
+        "Peer_Influence",
+        "Physical_Activity",
+        "Learning_Disabilities",
+        "Parental_Education_Level",
+        "Distance_from_Home",
+        "Gender"
+    ],
+    "numeric_features": [
+        "Hours_Studied",
+        "Attendance",
+        "Sleep_Hours",
+        "Previous_Scores",
+        "Tutoring_Sessions",
+        "Physical_Activity"
+    ],
+    "categorical_features": [
+        "Parental_Involvement",
+        "Access_to_Resources",
+        "Extracurricular_Activities",
+        "Motivation_Level",
+        "Internet_Access",
+        "Family_Income",
+        "Teacher_Quality",
+        "School_Type",
+        "Peer_Influence",
+        "Learning_Disabilities",
+        "Parental_Education_Level",
+        "Distance_from_Home",
+        "Gender"
+    ],
+    "results": {
+        "Linear Regression": {
+            "MAE": 0.4524,
+            "RMSE": 1.8044,
+            "R2": 0.7696
+        },
+        "Decision Tree": {
+            "MAE": 1.562,
+            "RMSE": 2.7671,
+            "R2": 0.4583
+        },
+        "Random Forest": {
+            "MAE": 1.0988,
+            "RMSE": 2.1677,
+            "R2": 0.6676
+        }
+    }
+}

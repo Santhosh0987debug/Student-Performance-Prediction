@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>
+        StudentAI — Performance Prediction
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}">
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/chart.js">
+    </script>
+
+</head>
+
+
+<body>
+
+
+<div class="app">
+
+
+<!-- =====================================================
+SIDEBAR
+===================================================== -->
+
+<aside class="sidebar">
+
+
+    <div class="brand">
+
+        <div class="logo">
+            AI
+        </div>
+
+        <div>
+
+            <h2>
+                StudentAI
+            </h2>
+
+            <small>
+                Performance Intelligence
+            </small>
+
+        </div>
+
+    </div>
+
+
+    <nav>
+
+
+        <button
+            class="nav-item active"
+            data-section="dashboard">
+
+            <span>⌂</span>
+
+            Dashboard
+
+        </button>
+
+
+        <button
+            class="nav-item"
+            data-section="prediction">
+
+            <span>◎</span>
+
+            Prediction
+
+        </button>
+
+
+        <button
+            class="nav-item"
+            data-section="history">
+
+            <span>↻</span>
+
+            History
+
+        </button>
+
+
+        <button
+            class="nav-item"
+            data-section="analytics">
+
+            <span>◈</span>
+
+            Analytics
+
+        </button>
+
+
+        <button
+            class="nav-item"
+            data-section="model">
+
+            <span>◆</span>
+
+            ML Model
+
+        </button>
+
+
+        <button
+            class="nav-item"
+            data-section="about">
+
+            <span>ⓘ</span>
+
+            About
+
+        </button>
+
+
+    </nav>
+
+
+    <div class="sidebar-status">
+
+        <span class="online-dot"></span>
+
+        <div>
+
+            <strong>
+                System Online
+            </strong>
+
+            <small>
+                ML API connected
+            </small>
+
+        </div>
+
+    </div>
+
+
+</aside>
+
+
+<!-- =====================================================
+MAIN
+===================================================== -->
+
+<main class="main">
+
+
+<header class="topbar">
+
+    <div>
+
+        <p class="eyebrow">
+            MACHINE LEARNING PLATFORM
+        </p>
+
+        <h1 id="pageTitle">
+            Student Performance Dashboard
+        </h1>
+
+    </div>
+
+
+    <div class="system-badge">
+
+        <span></span>
+
+        Model Active
+
+    </div>
+
+</header>
+
+
+<!-- =====================================================
+DASHBOARD
+===================================================== -->
+
+<section
+    id="dashboard"
+    class="section active-section">
+
+
+<div class="hero">
+
+
+    <div>
+
+        <p class="hero-label">
+            STUDENT PERFORMANCE AI
+        </p>
+
+        <h2>
+            Predict academic performance
+            before the exam.
+        </h2>
+
+        <p>
+            Use machine learning to estimate
+            exam performance from study habits,
+            attendance, previous scores and
+            other student factors.
+        </p>
+
+        <button
+            class="hero-button"
+            onclick="openSection('prediction')">
+
+            Start Prediction →
+
+        </button>
+
+    </div>
+
+
+    <div class="hero-visual">
+
+        <div class="hero-circle">
+
+            <span>
+                AI
+            </span>
+
+            <strong>
+                ML
+            </strong>
+
+        </div>
+
+    </div>
+
+
+</div>
+
+
+<!-- STATS -->
+
+<div class="stats-grid">
+
+
+    <div class="stat-card">
+
+        <div class="stat-icon">
+            👥
+        </div>
+
+        <span>
+            Dataset Students
+        </span>
+
+        <strong>
+            {{ dataset_rows }}
+        </strong>
+
+    </div>
+
+
+    <div class="stat-card">
+
+        <div class="stat-icon">
+            R²
+        </div>
+
+        <span>
+            Model R²
+        </span>
+
+        <strong>
+            {{ metrics.results[metrics.best_model].R2 }}
+        </strong>
+
+    </div>
+
+
+    <div class="stat-card">
+
+        <div class="stat-icon">
+            ±
+        </div>
+
+        <span>
+            Model MAE
+        </span>
+
+        <strong>
+            {{ metrics.results[metrics.best_model].MAE }}
+        </strong>
+
+    </div>
+
+
+    <div class="stat-card">
+
+        <div class="stat-icon">
+            ML
+        </div>
+
+        <span>
+            Best Algorithm
+        </span>
+
+        <strong>
+            Linear Regression
+        </strong>
+
+    </div>
+
+
+</div>
+
+
+<!-- DASHBOARD CARDS -->
+
+<div class="dashboard-grid">
+
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <div>
+
+                <span>
+                    DATASET OVERVIEW
+                </span>
+
+                <h3>
+                    Student Dataset
+                </h3>
+
+            </div>
+
+        </div>
+
+
+        <div class="overview-list">
+
+            <div>
+
+                <span>
+                    Total Students
+                </span>
+
+                <strong>
+                    {{ dataset_rows }}
+                </strong>
+
+            </div>
+
+
+            <div>
+
+                <span>
+                    Features
+                </span>
+
+                <strong>
+                    19
+                </strong>
+
+            </div>
+
+
+            <div>
+
+                <span>
+                    Target
+                </span>
+
+                <strong>
+                    Exam Score
+                </strong>
+
+            </div>
+
+
+            <div>
+
+                <span>
+                    Problem
+                </span>
+
+                <strong>
+                    Regression
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="card">
+
+        <span class="card-label">
+            QUICK PREDICTION
+        </span>
+
+        <h3>
+            Estimate a student's score
+        </h3>
+
+        <p>
+            Enter academic and personal factors
+            and let the trained ML model estimate
+            the expected exam score.
+        </p>
+
+        <button
+            class="secondary-button"
+            onclick="openSection('prediction')">
+
+            Open Prediction
+
+        </button>
+
+    </div>
+
+
+</div>
+
+
+</section>
+
+
+<!-- =====================================================
+PREDICTION
+===================================================== -->
+
+<section
+    id="prediction"
+    class="section">
+
+
+<div class="section-heading">
+
+    <p class="eyebrow">
+        PREDICTION ENGINE
+    </p>
+
+    <h2>
+        Student Performance Prediction
+    </h2>
+
+    <p>
+        Enter the student's information below.
+    </p>
+
+</div>
+
+
+<div class="prediction-layout">
+
+
+<div class="form-card">
+
+
+    <div class="form-header">
+
+        <div class="step">
+            01
+        </div>
+
+        <div>
+
+            <h3>
+                Student Information
+            </h3>
+
+            <small>
+                All fields are required
+            </small>
+
+        </div>
+
+    </div>
+
+
+    <form id="predictionForm">
+
+
+        <div class="form-grid">
+
+
+        {% for feature in features %}
+
+
+            <div class="input-group">
+
+
+                <label
+                    for="{{ feature.name }}">
+
+                    {{ feature.label }}
+
+                </label>
+
+
+                {% if feature.type == "select" %}
+
+
+                <select
+                    id="{{ feature.name }}"
+                    name="{{ feature.name }}"
+                    required>
+
+
+                    <option value="">
+                        Select {{ feature.label }}
+                    </option>
+
+
+                    {% for option in feature.options %}
+
+                    <option value="{{ option }}">
+                        {{ option }}
+                    </option>
+
+                    {% endfor %}
+
+
+                </select>
+
+
+                {% else %}
+
+
+                <input
+                    type="number"
+                    id="{{ feature.name }}"
+                    name="{{ feature.name }}"
+                    min="{{ feature.min }}"
+                    max="{{ feature.max }}"
+                    step="{{ feature.step }}"
+                    placeholder="Enter value"
+                    required>
+
+
+                {% endif %}
+
+
+            </div>
+
+
+        {% endfor %}
+
+
+        </div>
+
+
+        <button
+            class="predict-button"
+            id="predictButton"
+            type="submit">
+
+            <span id="buttonText">
+                Predict Performance
+            </span>
+
+            <span
+                id="loadingText"
+                class="hidden">
+
+                Analyzing Student...
+
+            </span>
+
+        </button>
+
+
+    </form>
+
+
+</div>
+
+
+<!-- RESULT -->
+
+<div class="result-card">
+
+
+<div
+    id="resultEmpty"
+    class="result-empty">
+
+
+    <div class="ai-icon">
+        AI
+    </div>
+
+    <h3>
+        Prediction Result
+    </h3>
+
+    <p>
+        Complete the student form to
+        generate an ML prediction.
+    </p>
+
+
+</div>
+
+
+<div
+    id="resultContent"
+    class="hidden">
+
+
+    <span class="result-label">
+        PREDICTED EXAM SCORE
+    </span>
+
+
+    <div class="big-score">
+
+        <strong id="predictionScore">
+            0
+        </strong>
+
+        <span>
+            /100
+        </span>
+
+    </div>
+
+
+    <div
+        id="performanceBadge"
+        class="performance-badge">
+
+        Good
+
+    </div>
+
+
+    <p
+        id="resultMessage"
+        class="result-message">
+    </p>
+
+
+    <!-- FACTORS -->
+
+    <h4 class="result-heading">
+        Key Factors
+    </h4>
+
+
+    <div id="factorList">
+    </div>
+
+
+    <!-- RECOMMENDATIONS -->
+
+    <h4 class="result-heading">
+        AI Recommendations
+    </h4>
+
+
+    <div id="recommendationList">
+    </div>
+
+
+    <div class="result-actions">
+
+        <button
+            class="download-button"
+            onclick="downloadReport()">
+
+            Download Report
+
+        </button>
+
+
+        <button
+            class="clear-button"
+            onclick="clearPrediction()">
+
+            New Prediction
+
+        </button>
+
+    </div>
+
+
+</div>
+
+
+<div
+    id="errorBox"
+    class="error-box hidden">
+</div>
+
+
+</div>
+
+
+</div>
+
+
+</section>
+
+
+<!-- =====================================================
+HISTORY
+===================================================== -->
+
+<section
+    id="history"
+    class="section">
+
+
+<div class="section-heading">
+
+    <p class="eyebrow">
+        PREDICTION HISTORY
+    </p>
+
+    <h2>
+        Previous Predictions
+    </h2>
+
+    <p>
+        Predictions are stored locally in your browser.
+    </p>
+
+</div>
+
+
+<div class="history-stats">
+
+
+    <div class="mini-stat">
+
+        <span>
+            Total Predictions
+        </span>
+
+        <strong id="historyCount">
+            0
+        </strong>
+
+    </div>
+
+
+    <div class="mini-stat">
+
+        <span>
+            Average Prediction
+        </span>
+
+        <strong id="historyAverage">
+            0
+        </strong>
+
+    </div>
+
+
+    <div class="mini-stat">
+
+        <span>
+            Highest Prediction
+        </span>
+
+        <strong id="historyHighest">
+            0
+        </strong>
+
+    </div>
+
+
+</div>
+
+
+<div class="history-card">
+
+
+<div class="history-header">
+
+    <h3>
+        Prediction Records
+    </h3>
+
+    <button
+        class="clear-history"
+        onclick="clearHistory()">
+
+        Clear History
+
+    </button>
+
+</div>
+
+
+<div id="historyTable">
+</div>
+
+
+</div>
+
+
+</section>
+
+
+<!-- =====================================================
+ANALYTICS
+===================================================== -->
+
+<section
+    id="analytics"
+    class="section">
+
+
+<div class="section-heading">
+
+    <p class="eyebrow">
+        DATA ANALYTICS
+    </p>
+
+    <h2>
+        Student Dataset Analytics
+    </h2>
+
+    <p>
+        Visual analysis of the training dataset.
+    </p>
+
+</div>
+
+
+<div class="analytics-grid">
+
+
+<div class="chart-card">
+
+    <div class="chart-title">
+
+        <h3>
+            Score Distribution
+        </h3>
+
+        <span>
+            Exam Score
+        </span>
+
+    </div>
+
+    <canvas id="scoreChart">
+    </canvas>
+
+</div>
+
+
+<div class="chart-card">
+
+    <div class="chart-title">
+
+        <h3>
+            Attendance vs Score
+        </h3>
+
+        <span>
+            Relationship
+        </span>
+
+    </div>
+
+    <canvas id="attendanceChart">
+    </canvas>
+
+</div>
+
+
+<div class="chart-card">
+
+    <div class="chart-title">
+
+        <h3>
+            Study Hours vs Score
+        </h3>
+
+        <span>
+            Relationship
+        </span>
+
+    </div>
+
+    <canvas id="studyChart">
+    </canvas>
+
+</div>
+
+
+<div class="chart-card">
+
+    <div class="chart-title">
+
+        <h3>
+            Dataset Statistics
+        </h3>
+
+    </div>
+
+
+    <div class="dataset-stat-list">
+
+
+        <div>
+
+            <span>
+                Average Score
+            </span>
+
+            <strong>
+                {{ analytics.average_score }}
+            </strong>
+
+        </div>
+
+
+        <div>
+
+            <span>
+                Highest Score
+            </span>
+
+            <strong>
+                {{ analytics.highest_score }}
+            </strong>
+
+        </div>
+
+
+        <div>
+
+            <span>
+                Lowest Score
+            </span>
+
+            <strong>
+                {{ analytics.lowest_score }}
+            </strong>
+
+        </div>
+
+
+        <div>
+
+            <span>
+                Average Attendance
+            </span>
+
+            <strong>
+                {{ analytics.average_attendance }}%
+            </strong>
+
+        </div>
+
+
+        <div>
+
+            <span>
+                Average Study Hours
+            </span>
+
+            <strong>
+                {{ analytics.average_hours }}
+            </strong>
+
+        </div>
+
+
+    </div>
+
+
+</div>
+
+
+</div>
+
+
+</section>
+
+
+<!-- =====================================================
+MODEL
+===================================================== -->
+
+<section
+    id="model"
+    class="section">
+
+
+<div class="section-heading">
+
+    <p class="eyebrow">
+        MACHINE LEARNING
+    </p>
+
+    <h2>
+        Model Performance
+    </h2>
+
+    <p>
+        Comparison of the regression algorithms
+        evaluated during training.
+    </p>
+
+</div>
+
+
+<div class="model-table">
+
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>
+Model
+</th>
+
+<th>
+MAE
+</th>
+
+<th>
+RMSE
+</th>
+
+<th>
+R²
+</th>
+
+<th>
+Result
+</th>
+
+</tr>
+
+</thead>
+
+
+<tbody>
+
+
+{% for name, result in metrics.results.items() %}
+
+
+<tr>
+
+<td>
+<strong>
+{{ name }}
+</strong>
+</td>
+
+<td>
+{{ result.MAE }}
+</td>
+
+<td>
+{{ result.RMSE }}
+</td>
+
+<td>
+{{ result.R2 }}
+</td>
+
+<td>
+
+
+{% if name == metrics.best_model %}
+
+
+<span class="best">
+BEST MODEL
+</span>
+
+
+{% else %}
+
+
+<span class="tested">
+TESTED
+</span>
+
+
+{% endif %}
+
+
+</td>
+
+</tr>
+
+
+{% endfor %}
+
+
+</tbody>
+
+</table>
+
+
+</div>
+
+
+<div class="model-info-grid">
+
+
+<div class="info-card">
+
+<span>
+SELECTED MODEL
+</span>
+
+<h3>
+{{ metrics.best_model }}
+</h3>
+
+<p>
+The model with the strongest evaluation
+performance was selected for deployment.
+</p>
+
+</div>
+
+
+<div class="info-card">
+
+<span>
+TARGET VARIABLE
+</span>
+
+<h3>
+Exam Score
+</h3>
+
+<p>
+The system predicts a numerical exam score
+between 0 and 100.
+</p>
+
+</div>
+
+
+<div class="info-card">
+
+<span>
+DATASET
+</span>
+
+<h3>
+6,607 Students
+</h3>
+
+<p>
+The training dataset contains academic,
+personal and environmental factors.
+</p>
+
+</div>
+
+
+<div class="info-card">
+
+<span>
+PROBLEM TYPE
+</span>
+
+<h3>
+Regression
+</h3>
+
+<p>
+Regression is appropriate because Exam_Score
+is a continuous numerical target.
+</p>
+
+</div>
+
+
+</div>
+
+
+</section>
+
+
+<!-- =====================================================
+ABOUT
+===================================================== -->
+
+<section
+    id="about"
+    class="section">
+
+
+<div class="section-heading">
+
+    <p class="eyebrow">
+        PROJECT INFORMATION
+    </p>
+
+    <h2>
+        About StudentAI
+    </h2>
+
+</div>
+
+
+<div class="about-card">
+
+
+    <h3>
+        Student Performance Prediction System
+    </h3>
+
+
+    <p>
+
+        StudentAI is a machine learning based web
+        application that predicts student examination
+        performance using academic, personal,
+        environmental and learning-related factors.
+
+    </p>
+
+
+    <div class="architecture">
+
+
+        <div>
+            Dataset
+        </div>
+
+        <span>→</span>
+
+        <div>
+            Preprocessing
+        </div>
+
+        <span>→</span>
+
+        <div>
+            ML Training
+        </div>
+
+        <span>→</span>
+
+        <div>
+            Prediction
+        </div>
+
+
+    </div>
+
+
+    <h4>
+        Technologies
+    </h4>
+
+
+    <div class="tech-list">
+
+        <span>
+            Python
+        </span>
+
+        <span>
+            Pandas
+        </span>
+
+        <span>
+            Scikit-learn
+        </span>
+
+        <span>
+            Flask
+        </span>
+
+        <span>
+            HTML
+        </span>
+
+        <span>
+            CSS
+        </span>
+
+        <span>
+            JavaScript
+        </span>
+
+        <span>
+            Chart.js
+        </span>
+
+    </div>
+
+
+</div>
+
+
+</section>
+
+
+</main>
+
+
+</div>
+
+
+<script
+    src="{{ url_for('static', filename='script.js') }}">
+</script>
+
+
+</body>
+
+</html>
